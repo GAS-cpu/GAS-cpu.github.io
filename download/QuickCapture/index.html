@@ -341,7 +341,7 @@
         <img src="icon.png" alt="闪念速记" onerror="this.style.display='none'">
         闪念速记
     </div>
-    <span class="badge">v3.19</span>
+    <span class="badge">v3.21</span>
 </nav>
 
 <div class="hero">
@@ -351,7 +351,7 @@
     <h1>闪念<span class="accent">速记</span></h1>
     <p class="tagline"><span class="line">下拉就记，说完就存。</span><span class="line">一条念头，从闪现到落笔，只要一秒钟。</span></p>
     <div class="cta">
-        <a class="download-btn" href="闪念速记_3.20.apk" download>
+        <a class="download-btn" href="闪念速记_3.21.apk" download>
             <span>下载 Android 版</span>
             <span class="arrow">↓</span>
         </a>
@@ -363,7 +363,7 @@
             <span>进入网页版</span>
             <span class="arrow">→</span>
         </a>
-        <span class="version"><b>v3.20</b> · Android 6.0+ · 约 15 MB · 无需注册即可使用</span>
+        <span class="version"><b>v3.21</b> · Android 6.0+ · 约 15 MB · 无需注册即可使用</span>
     </div>
 </div>
 
@@ -408,7 +408,15 @@
     </div>
     <div class="changelog">
         <div class="log">
-            <div class="ver">v3.20 <span class="tag">最新</span></div>
+            <div class="ver">v3.21 <span class="tag">最新</span></div>
+            <ul>
+                <li>修复加锁笔记上传时被额外包一层 ENC: 的问题</li>
+                <li>修正了启动迁移逻辑，使 LOCK: 不再被错误地包成 ENC:</li>
+                <li>启动时会自动修复此前被错误包裹的本地加锁记录</li>
+            </ul>
+        </div>
+        <div class="log">
+            <div class="ver">v3.20</div>
             <ul>
                 <li>修复云同步服务异常的问题</li>
                 <li>使用RUST重构Windows端</li>
@@ -424,13 +432,6 @@
                 <li>优化安卓浅色模式下底栏色彩效果</li>
             </ul>
         </div>
-        <div class="log">
-            <div class="ver">v3.18</div>
-            <ul>
-                <li>新增Windows端守护进程</li>
-                <li>优化检测更新机制</li>
-            </ul>
-        </div>
     </div>
 </section>
 
@@ -440,7 +441,7 @@
     </div>
     <div class="specs">
         <div class="row"><span class="k">包名</span><span class="v">com.shizuku.quickcapture</span></div>
-        <div class="row"><span class="k">当前版本</span><span class="v">v3.20</span></div>
+        <div class="row"><span class="k">当前版本</span><span class="v">v3.21</span></div>
         <div class="row"><span class="k">最低系统</span><span class="v">Android 6.0（API 23）</span></div>
         <div class="row"><span class="k">安装包大小</span><span class="v">约 15 MB</span></div>
         <div class="row"><span class="k">所需权限</span><span class="v">通知、开机自启（可选）、安装更新包</span></div>
