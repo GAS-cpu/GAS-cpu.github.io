@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="author" content="抖音雾雨" />
+<meta name="game-author" content="Gameplier" />
+<title>TheGhost · 多人恐怖生存 · 下载</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cyan:#3ef2d0;
+  --purple:#8b5cf6;
+  --pink:#ff4ecd;
+  --red:#ff3b3b;
+  --gold:#ffd76a;
+  --bg:#05060a;
+  --text:#e9eef8;
+  --dim:#78839b;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+
+/* ============ 同意前锁定：页面模糊 + 禁止交互 ============ */
+body.locked{overflow:hidden}
+body.locked main,
+body.locked .features,
+body.locked .footer{
+  filter:blur(6px);
+  pointer-events:none;
+  user-select:none;
+}
+body:not(.locked) main,
+body:not(.locked) .features,
+body:not(.locked) .footer{
+  filter:none;
+  transition:filter .5s ease;
+}
+
+/* ============ 背景 ============ */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{
+  position:fixed;inset:-25%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(45% 40% at 50% 8%,  rgba(62,242,208,.18), transparent 70%),
+    radial-gradient(40% 45% at 82% 42%, rgba(139,92,246,.15), transparent 70%),
+    radial-gradient(45% 40% at 15% 78%, rgba(255,59,59,.10), transparent 70%);
+  filter:blur(24px);animation:auroraMove 22s ease-in-out infinite alternate;
+}
+@keyframes auroraMove{
+  0%{transform:translate3d(-2%,-1%,0) scale(1)}
+  50%{transform:translate3d(2%,2%,0) scale(1.08)}
+  100%{transform:translate3d(-1%,1%,0) scale(1.04)}
+}
+.noise{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+.cursor-glow{
+  position:fixed;top:0;left:0;width:440px;height:440px;margin:-220px 0 0 -220px;
+  border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle, rgba(62,242,208,.12), transparent 62%);
+  transition:transform .14s ease-out;will-change:transform;
+}
+
+/* ============ 导航 ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px clamp(18px,5vw,48px);
+  background:rgba(5,6,10,.55);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+.nav-left{display:flex;align-items:center;gap:14px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.08em}
+.nav-logo-icon{width:26px;height:26px;display:block;filter:drop-shadow(0 0 9px rgba(62,242,208,.7))}
+.nav-author{
+  font-size:11.5px;color:#66718a;letter-spacing:.06em;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  white-space:nowrap;
+}
+.nav-author b{color:var(--cyan);font-weight:700}
+.nav-cta{
+  padding:9px 20px;border-radius:999px;font-size:13px;font-weight:700;
+  color:#04110e;text-decoration:none;
+  background:linear-gradient(135deg,var(--cyan),#5aa8ff);
+  box-shadow:0 0 22px rgba(62,242,208,.35);
+  transition:.28s cubic-bezier(.2,.8,.2,1);
+}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(62,242,208,.72)}
+
+/* ============ Hero ============ */
+.hero{
+  position:relative;z-index:3;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:150px 20px 110px;text-align:center;
+}
+
+/* 游戏图标（静态，不再漂浮） */
+.game-icon-wrap{
+  position:relative;
+  width:clamp(148px,20vw,184px);
+  aspect-ratio:1;
+  margin-bottom:22px;
+}
+.game-icon-halo{
+  position:absolute;left:50%;top:50%;
+  width:230%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle, rgba(62,242,208,.26), rgba(139,92,246,.12) 42%, transparent 68%);
+  filter:blur(30px);
+  animation:haloPulse 4.5s ease-in-out infinite;
+}
+@keyframes haloPulse{
+  0%,100%{opacity:.68;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+}
+.game-icon-svg{
+  position:relative;z-index:1;
+  width:100%;height:100%;display:block;
+  animation:iconBreathe 4.5s ease-in-out infinite;
+}
+@keyframes iconBreathe{
+  0%,100%{filter:drop-shadow(0 0 18px rgba(62,242,208,.28))}
+  50%{filter:drop-shadow(0 0 38px rgba(62,242,208,.55))}
+}
+
+.title{
+  font-size:clamp(3rem,11vw,7.4rem);font-weight:900;line-height:.92;
+  letter-spacing:-.035em;margin-bottom:16px;
+  background:linear-gradient(180deg,#ffffff 0%,#cfe9ff 32%,var(--cyan) 64%,var(--purple) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:titleGlow 4s ease-in-out infinite;
+}
+@keyframes titleGlow{
+  0%,100%{filter:drop-shadow(0 0 24px rgba(62,242,208,.28))}
+  50%{filter:drop-shadow(0 0 48px rgba(62,242,208,.58))}
+}
+.subtitle{
+  font-size:clamp(.9rem,2vw,1.12rem);color:var(--dim);letter-spacing:.16em;
+  margin-bottom:12px;max-width:560px;line-height:1.9;
+}
+.subtitle-en{
+  font-size:12px;color:#5d6880;letter-spacing:.22em;
+  text-transform:uppercase;margin-bottom:28px;
+}
+.badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:40px}
+.badge{
+  padding:6px 15px;border-radius:999px;font-size:12px;letter-spacing:.1em;color:#a9b6cc;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(10px);
+}
+.badge.hot{
+  color:var(--cyan);border-color:rgba(62,242,208,.38);
+  background:rgba(62,242,208,.07);box-shadow:0 0 18px rgba(62,242,208,.16);
+}
+.badge.danger{
+  color:#ff9a9a;border-color:rgba(255,59,59,.35);
+  background:rgba(255,59,59,.07);
+}
+
+/* 主下载按钮 */
+.btn-main{
+  position:relative;display:inline-flex;align-items:center;gap:15px;
+  padding:18px 42px;border-radius:999px;
+  background:linear-gradient(135deg,#3ef2d0,#4ea8ff 52%,#8b5cf6);
+  color:#03120f;text-decoration:none;font-weight:800;
+  overflow:hidden;isolation:isolate;
+  box-shadow:0 10px 46px rgba(62,242,208,.34), inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s;
+}
+.btn-main::before{
+  content:'';position:absolute;inset:-3px;border-radius:inherit;z-index:-1;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  filter:blur(16px);opacity:.7;animation:btnGlow 3s ease-in-out infinite;
+}
+@keyframes btnGlow{0%,100%{opacity:.5}50%{opacity:1}}
+.btn-main::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+  transform:translateX(-130%);animation:sweep 3.2s ease-in-out infinite;
+}
+@keyframes sweep{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+.btn-main:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 62px rgba(62,242,208,.58)}
+.btn-main:active{transform:translateY(0) scale(.99)}
+.btn-main.disabled{filter:grayscale(.85) brightness(.55);pointer-events:none}
+.btn-icon{
+  width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  border-radius:50%;background:rgba(0,0,0,.14);font-size:18px;line-height:1;
+}
+.btn-label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.28;position:relative;z-index:3}
+.btn-label strong{font-size:17px;letter-spacing:.03em}
+.btn-label small{font-size:11px;font-weight:700;opacity:.72;letter-spacing:.06em}
+.ripple{
+  position:absolute;width:10px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);
+  animation:rippleOut .7s ease-out forwards;pointer-events:none;z-index:1;
+}
+@keyframes rippleOut{to{transform:translate(-50%,-50%) scale(32);opacity:0}}
+
+/* 平台列表 */
+.platforms{display:flex;flex-direction:column;gap:12px;width:min(100%,560px);margin:36px auto 0}
+.pcard{
+  position:relative;display:flex;align-items:center;gap:16px;
+  padding:15px 20px;border-radius:16px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  text-decoration:none;color:var(--text);
+  transition:.35s cubic-bezier(.2,.8,.2,1);overflow:hidden;
+}
+.pcard::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,rgba(62,242,208,.15),rgba(139,92,246,.15));
+  opacity:0;transition:.35s;
+}
+.pcard:hover{transform:translateY(-3px);border-color:rgba(62,242,208,.42);box-shadow:0 14px 42px rgba(62,242,208,.16)}
+.pcard:hover::before{opacity:1}
+.pcard > *{position:relative;z-index:1}
+.pcard-icon{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border-radius:12px;color:#9fb0c9;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);transition:.35s;
+}
+.pcard-icon svg{width:22px;height:22px}
+.pcard:hover .pcard-icon{
+  color:#03120f;border-color:transparent;
+  background:linear-gradient(135deg,var(--cyan),#5aa8ff);
+  box-shadow:0 0 24px rgba(62,242,208,.55);
+}
+.pcard-body{flex:1;display:flex;flex-direction:column;gap:3px;text-align:left}
+.pcard-name{font-size:15px;font-weight:700;letter-spacing:.02em}
+.pcard-note{font-size:12px;color:var(--dim)}
+.pcard-size{font-size:12px;color:#8b98ae;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcard-arrow{
+  width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;
+  border-radius:50%;font-size:14px;color:#8b98ae;
+  background:rgba(255,255,255,.05);transition:.35s;
+}
+.pcard:hover .pcard-arrow{
+  background:var(--cyan);color:#03120f;transform:translateY(2px);
+  box-shadow:0 0 20px rgba(62,242,208,.6);
+}
+.pcard.disabled{opacity:.42;filter:grayscale(.75);pointer-events:none}
+
+/* ★ 直接下载卡片：金色高亮，排在最上面 */
+.pcard-direct{
+  background:linear-gradient(120deg,rgba(255,215,0,.11),rgba(255,150,40,.06) 60%,rgba(255,255,255,.02));
+  border-color:rgba(255,200,60,.42);
+  box-shadow:0 8px 30px rgba(255,190,40,.12), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.pcard-direct::before{
+  background:linear-gradient(120deg,rgba(255,215,0,.22),rgba(255,150,40,.12));
+}
+.pcard-direct:hover{
+  border-color:rgba(255,210,80,.8);
+  box-shadow:0 16px 48px rgba(255,190,40,.28), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.pcard-direct .pcard-icon{
+  color:var(--gold);
+  background:rgba(255,215,0,.12);
+  border-color:rgba(255,215,0,.32);
+  box-shadow:inset 0 0 20px rgba(255,215,0,.1);
+}
+.pcard-direct:hover .pcard-icon{
+  color:#1a1200;border-color:transparent;
+  background:linear-gradient(135deg,#ffd76a,#ff9d3c);
+  box-shadow:0 0 26px rgba(255,200,60,.65);
+}
+.pcard-direct .pcard-name{color:#ffe9a8}
+.pcard-direct .pcard-note{color:#b9a15f}
+.pcard-direct .pcard-size{color:#e8c76a}
+.pcard-direct .pcard-arrow{color:var(--gold);background:rgba(255,215,0,.1)}
+.pcard-direct:hover .pcard-arrow{
+  background:var(--gold);color:#1a1200;
+  transform:translateY(2px);
+  box-shadow:0 0 22px rgba(255,200,60,.75);
+}
+
+/* 特性 */
+.features{position:relative;z-index:3;padding:100px clamp(20px,5vw,48px) 120px;max-width:1180px;margin:0 auto}
+.section-head{text-align:center;margin-bottom:56px}
+.section-title{
+  font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;letter-spacing:-.01em;margin-bottom:12px;
+  background:linear-gradient(180deg,#fff,#9db0cc);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.section-sub{color:var(--dim);font-size:13.5px;letter-spacing:.14em}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.fcard{
+  position:relative;padding:28px 24px 26px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.075);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:.42s cubic-bezier(.2,.8,.2,1);
+}
+.fcard::before{
+  content:'';position:absolute;top:-45%;left:50%;width:130%;aspect-ratio:1;
+  transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(62,242,208,.17),transparent 62%);
+  opacity:0;transition:.45s;
+}
+.fcard:hover{transform:translateY(-6px);border-color:rgba(62,242,208,.32);box-shadow:0 22px 56px rgba(0,0,0,.5), 0 0 42px rgba(62,242,208,.1)}
+.fcard:hover::before{opacity:1}
+.fcard > *{position:relative;z-index:1}
+.fcard-icon{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;
+  background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.22);color:var(--cyan);
+  box-shadow:inset 0 0 22px rgba(62,242,208,.12);
+}
+.fcard-icon svg{width:24px;height:24px}
+.fcard h3{font-size:16px;font-weight:700;margin-bottom:9px;letter-spacing:.02em}
+.fcard p{font-size:13.5px;line-height:1.8;color:var(--dim)}
+
+/* 页脚 */
+.footer{
+  position:relative;z-index:3;text-align:center;
+  padding:46px 20px 58px;
+  border-top:1px solid rgba(255,255,255,.06);
+  color:#5d6880;font-size:12.5px;letter-spacing:.09em;line-height:2;
+}
+.footer .author{margin-top:10px;font-size:12px;color:#66718a}
+.footer .author b{color:var(--cyan);font-weight:700}
+
+/* 滚动出现 */
+.reveal{
+  opacity:0;transform:translateY(34px);
+  transition:opacity .85s cubic-bezier(.2,.8,.2,1), transform .85s cubic-bezier(.2,.8,.2,1);
+  transition-delay:var(--d,0s);
+}
+.reveal.in{opacity:1;transform:none}
+
+/* 响应式 */
+@media (max-width:640px){
+  .hero{padding:130px 16px 80px}
+  .btn-main{padding:16px 30px;gap:12px}
+  .btn-label strong{font-size:15px}
+  .pcard{padding:13px 15px;gap:12px}
+  .pcard-size{display:none}
+  .features{padding:70px 16px 90px}
+  .nav-author{display:none}
+}
+
+/* ============ 免责声明弹窗 ============ */
+.disclaimer-backdrop{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(2,3,6,.82);
+  backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;visibility:hidden;
+  transition:opacity .45s ease, visibility .45s ease;
+}
+.disclaimer-backdrop.show{opacity:1;visibility:visible}
+.disclaimer-modal{
+  width:min(100%,620px);max-height:82vh;
+  display:flex;flex-direction:column;border-radius:24px;
+  background:linear-gradient(165deg, rgba(16,20,30,.98), rgba(8,10,16,.99));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 40px 120px rgba(0,0,0,.75), 0 0 80px rgba(62,242,208,.08);
+  transform:translateY(24px) scale(.97);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  overflow:hidden;
+}
+.disclaimer-backdrop.show .disclaimer-modal{transform:translateY(0) scale(1)}
+.disclaimer-head{
+  flex:0 0 auto;padding:22px 26px 16px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:flex-start;gap:14px;
+}
+.disclaimer-head-icon{
+  width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+  display:grid;place-items:center;
+  background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.25);color:var(--cyan);
+}
+.disclaimer-head-icon svg{width:22px;height:22px}
+.disclaimer-head h2{font-size:16px;font-weight:800;letter-spacing:.03em;margin-bottom:4px;color:#fff}
+.disclaimer-head p{font-size:12px;color:var(--dim);letter-spacing:.04em;line-height:1.7}
+.disclaimer-body{
+  flex:1 1 auto;overflow-y:auto;padding:20px 26px;
+  font-size:13.5px;line-height:1.85;color:#b6c2d6;
+  scrollbar-width:thin;scrollbar-color:rgba(62,242,208,.3) transparent;
+}
+.disclaimer-body::-webkit-scrollbar{width:6px}
+.disclaimer-body::-webkit-scrollbar-thumb{background:rgba(62,242,208,.28);border-radius:999px}
+.disclaimer-body h1,.disclaimer-body h2,.disclaimer-body h3,.disclaimer-body h4{
+  color:#fff;font-weight:800;line-height:1.4;margin:1.4em 0 .5em;letter-spacing:.01em;
+}
+.disclaimer-body h1:first-child,.disclaimer-body h2:first-child{margin-top:0}
+.disclaimer-body h1{font-size:19px}
+.disclaimer-body h2{font-size:16px}
+.disclaimer-body h3{font-size:14.5px}
+.disclaimer-body p{margin:.75em 0}
+.disclaimer-body ul,.disclaimer-body ol{margin:.7em 0 .9em;padding-left:1.6em}
+.disclaimer-body ul{list-style:disc}
+.disclaimer-body ol{list-style:decimal}
+.disclaimer-body li{margin:.3em 0}
+.disclaimer-body strong{color:#e9f4ff}
+.disclaimer-body a{color:var(--cyan);text-decoration:underline}
+.disclaimer-body blockquote{
+  margin:1em 0;padding:12px 16px;
+  border-left:3px solid rgba(62,242,208,.45);
+  background:rgba(62,242,208,.05);border-radius:0 10px 10px 0;color:#9fb0c8;
+}
+.disclaimer-body code{
+  padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.07);
+  font-size:.9em;color:#cfe9ff;
+}
+.disclaimer-loading{color:#78839b;font-size:13px;text-align:center;padding:24px 0}
+.disclaimer-error{
+  padding:18px 20px;border-radius:14px;
+  background:rgba(255,78,205,.07);border:1px solid rgba(255,78,205,.25);
+  color:#ffb8e8;font-size:13px;line-height:1.8;
+}
+.disclaimer-foot{
+  flex:0 0 auto;padding:16px 26px 22px;
+  border-top:1px solid rgba(255,255,255,.07);
+  display:flex;flex-direction:column;gap:12px;
+}
+.disclaimer-note{font-size:11.5px;color:#66718a;letter-spacing:.04em;text-align:center;line-height:1.7}
+.disclaimer-actions{display:flex;gap:12px}
+.btn-agree{
+  flex:1;padding:14px 22px;border:none;border-radius:14px;
+  font-size:15px;font-weight:800;letter-spacing:.04em;color:#03120f;cursor:pointer;
+  background:linear-gradient(135deg,#3ef2d0,#4ea8ff 55%,#8b5cf6);
+  box-shadow:0 8px 32px rgba(62,242,208,.34), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:.3s cubic-bezier(.2,.8,.2,1);
+}
+.btn-agree:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 46px rgba(62,242,208,.58)}
+.btn-agree:active:not(:disabled){transform:translateY(0) scale(.99)}
+.btn-agree:disabled{filter:grayscale(.7) brightness(.6);cursor:not-allowed}
+.btn-decline{
+  flex:0 0 auto;padding:14px 20px;border-radius:14px;
+  font-size:14px;font-weight:700;color:#8b98ae;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  transition:.3s;
+}
+.btn-decline:hover{color:#fff;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
+</style>
+</head>
+
+<body class="locked">
+
+<canvas id="bg"></canvas>
+<div class="aurora"></div>
+<div class="noise"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ============ 导航 ============ -->
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-logo">
+      <svg class="nav-logo-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="nl-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#131b2c"/><stop offset="100%" stop-color="#04050a"/>
+          </linearGradient>
+          <linearGradient id="nl-bd" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3ef2d0"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="nl-gh" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c9fff7"/><stop offset="50%" stop-color="#3ef2d0"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="8" width="184" height="184" rx="46" fill="url(#nl-bg)" stroke="url(#nl-bd)" stroke-width="7"/>
+        <g transform="translate(100 100) scale(0.68) translate(-100 -123)">
+          <path d="M100 30 C 63 30, 38 61, 38 100 L 38 190 Q 50 216, 62 196 Q 74 216, 86 196 Q 98 216, 110 196 Q 122 216, 134 196 Q 148 216, 162 190 L 162 100 C 162 61, 137 30, 100 30 Z" fill="url(#nl-gh)"/>
+          <ellipse cx="76" cy="112" rx="10.5" ry="14.5" fill="#04120f"/>
+          <ellipse cx="124" cy="112" rx="10.5" ry="14.5" fill="#04120f"/>
+        </g>
+      </svg>
+      <span>TheGhost</span>
+    </div>
+    <div class="nav-author">游戏作者 <b>Gameplier</b> · 页面作者 <b>抖音雾雨</b></div>
+  </div>
+  <a class="nav-cta" href="#download">下载游戏</a>
+</nav>
+
+<!-- ============ Hero ============ -->
+<main class="hero">
+
+  <!-- 游戏图标（静态） -->
+  <div class="game-icon-wrap">
+    <div class="game-icon-halo"></div>
+    <svg class="game-icon-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TheGhost 游戏图标">
+      <defs>
+        <linearGradient id="gi-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"  stop-color="#131b2c"/>
+          <stop offset="55%" stop-color="#0a0e17"/>
+          <stop offset="100%" stop-color="#04050a"/>
+        </linearGradient>
+        <linearGradient id="gi-border" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#3ef2d0"/>
+          <stop offset="55%"  stop-color="#4ea8ff"/>
+          <stop offset="100%" stop-color="#8b5cf6"/>
+        </linearGradient>
+        <linearGradient id="gi-ghost" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#c9fff7"/>
+          <stop offset="45%"  stop-color="#3ef2d0"/>
+          <stop offset="100%" stop-color="#8b5cf6"/>
+        </linearGradient>
+        <filter id="gi-soft" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <rect x="8" y="8" width="184" height="184" rx="44"
+            fill="url(#gi-bg)" stroke="url(#gi-border)" stroke-width="2.5"/>
+      <rect x="16" y="16" width="168" height="168" rx="37"
+            fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>
+
+      <g transform="translate(100 100) scale(0.66) translate(-100 -123)" filter="url(#gi-soft)">
+        <path d="M100 30 C 63 30, 38 61, 38 100 L 38 190 Q 50 216, 62 196 Q 74 216, 86 196 Q 98 216, 110 196 Q 122 216, 134 196 Q 148 216, 162 190 L 162 100 C 162 61, 137 30, 100 30 Z"
+              fill="url(#gi-ghost)" opacity=".95"/>
+        <path d="M60 76 C60 56, 78 42, 96 40" stroke="rgba(255,255,255,.6)"
+              stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>
+        <ellipse cx="76"  cy="112" rx="10.5" ry="14.5" fill="#04120f"/>
+        <ellipse cx="124" cy="112" rx="10.5" ry="14.5" fill="#04120f"/>
+        <circle cx="72.5"  cy="107" r="3.2" fill="rgba(255,255,255,.85)"/>
+        <circle cx="120.5" cy="107" r="3.2" fill="rgba(255,255,255,.85)"/>
+        <path d="M92 148 Q100 157 108 148" stroke="#04120f" stroke-width="4.5"
+              stroke-linecap="round" fill="none" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <h1 class="title">TheGhost</h1>
+  <p class="subtitle">最多五人，一个出口。别独自活下去。</p>
+  <p class="subtitle-en">Nobody survives alone</p>
+
+  <div class="badges">
+    <span class="badge hot" id="verBadge">v1.85</span>
+    <span class="badge">2–5 人联机</span>
+    <span class="badge danger">多人恐怖生存</span>
+    <span class="badge">第一人称</span>
+    <span class="badge">内置语音</span>
+  </div>
+
+  <a class="btn-main" id="mainDownload" href="#">
+    <span class="btn-icon">↓</span>
+    <span class="btn-label">
+      <strong>立即下载</strong>
+      <small>iOS / Android · 免费下载</small>
+    </span>
+  </a>
+
+  <!-- 平台列表：直接下载由 JS 自动排在最上面 -->
+  <div class="platforms" id="platforms"></div>
+</main>
+
+<!-- ============ 特性 ============ -->
+<section class="features">
+  <div class="section-head reveal">
+    <h2 class="section-title">生存法则</h2>
+    <p class="section-sub">FIVE OF YOU · ONE WAY OUT</p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="fcard reveal" style="--d:.05s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <h3>最多 5 人合作</h3>
+      <p>分享同一个被锁住的地点。分头行动能更快覆盖区域，但靠在一起才能看见更多。没有谁应该独自面对它。</p>
+    </div>
+
+    <div class="fcard reveal" style="--d:.12s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M12 2 3 7v6c0 5 3.8 8.5 9 10 5.2-1.5 9-5 9-10V7l-9-5Z" stroke-linejoin="round"/>
+          <path d="M12 8v4"/><circle cx="12" cy="15.5" r=".8" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h3>五个闹鬼地点</h3>
+      <p>新威什利医院、高中、诅咒公寓、下水道、屠宰场。每张地图都有独立的目标与危险机制，熟悉一张不等于准备好下一张。</p>
+    </div>
+
+    <div class="fcard reveal" style="--d:.19s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h3>解谜 · 找零件 · 逃出出口</h3>
+      <p>搜查房间寻找缺失的零件，弄清这栋建筑到底想要什么，在被吞噬之前抵达出口。每局零件位置都不一样。</p>
+    </div>
+
+    <div class="fcard reveal" style="--d:.26s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/><path d="M8 23h8"/>
+        </svg>
+      </div>
+      <h3>内置语音聊天</h3>
+      <p>报出一条路线、一扇锁住的门，或者你刚才好像看到的东西。语音是你们之间最直接的生存工具。</p>
+    </div>
+
+    <div class="fcard reveal" style="--d:.33s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M6 9H3v6h3l5 4V5L6 9Z" stroke-linejoin="round"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+        </svg>
+      </div>
+      <h3>异常与理智系统</h3>
+      <p>诅咒公寓的每个角落都藏着异常。目睹灵异现象会降低理智值，同时鬼魂的活跃强度会随之攀升——直到它开始猎杀。</p>
+    </div>
+
+    <div class="fcard reveal" style="--d:.40s">
+      <div class="fcard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" stroke-linejoin="round"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h3>竞争模式与 Perks</h3>
+      <p>竞争模式下与其他玩家对抗，冲击更高联赛——那里的鬼会难缠得多。Perks 会改变你这一局的玩法，带上最适合你的组合。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>建议佩戴耳机游玩 · 支持 iOS 13.0+ / Android</div>
+  <div class="author">游戏《TheGhost》由 <b>Gameplier</b> 开发 · 本页面由 <b>抖音雾雨</b> 制作</div>
+</footer>
+
+<!-- ============ 免责声明弹窗 ============ -->
+<div class="disclaimer-backdrop show" id="disclaimerBackdrop" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="disclaimer-modal">
+    <div class="disclaimer-head">
+      <div class="disclaimer-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M12 3 3 7v6c0 5 3.8 8.5 9 10 5.2-1.5 9-5 9-10V7l-9-4Z" stroke-linejoin="round"/>
+          <path d="M12 9v5" stroke-linecap="round"/><circle cx="12" cy="16.5" r=".8" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="disclaimerTitle">免责声明</h2>
+        <p>游戏作者 Gameplier · 页面作者 抖音雾雨 · 请阅读条款后继续</p>
+      </div>
+    </div>
+
+    <div class="disclaimer-body" id="disclaimerBody">
+      <div class="disclaimer-loading">正在加载免责声明…</div>
+    </div>
+
+    <div class="disclaimer-foot">
+      <div class="disclaimer-note">点击“同意并继续”即表示您已阅读并接受全部条款</div>
+      <div class="disclaimer-actions">
+        <button class="btn-decline" id="btnDecline" type="button">不同意</button>
+        <button class="btn-agree" id="btnAgree" type="button">同意并继续</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   下载地址配置
+   ★ direct 为“直接下载”按钮的链接，留空则显示“暂未开放”并禁用
+   ========================================================== */
+const DOWNLOAD_LINKS = {
+  direct:  { url: "", size: "直接下载" },
+  ios:     { url: "https://apps.apple.com/us/app/the-ghost-multiplayer-horror/id1557035248", size: "App Store" },
+  android: { url: "https://play.google.com/store/apps/details?id=com.Gameplier.TheGhost", size: "Google Play" }
+};
+
+const VERSION = "v1.85";
+
+/* ==========================================================
+   免责声明远程地址
+   ========================================================== */
+const DISCLAIMER_URL = "https://685132.135.xyz/TheGhost/README.md";
+
+const PLATFORMS = [
+  { key: "ios",     name: "iOS",     note: "App Store · iOS 13.0 或更高 · 约 1.2 GB" },
+  { key: "android", name: "Android", note: "Google Play · 通过 Google Play 下载" }
+];
+
+const ICONS = {
+  direct:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>`,
+  ios:     `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.6.9-.8 0-1.9-.9-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.5.8 1.2 1.7 2.4 3 2.4 1.2 0 1.6-.8 3.1-.8 1.4 0 1.8.8 3.1.8s2.1-1.2 2.9-2.3c.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.5-1-2.6-3.9zM14.2 5.4c.7-.8 1.1-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>`,
+  android: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h12v8a2 2 0 0 1-2 2h-1v3h-2v-3h-2v3H9v-3H8a2 2 0 0 1-2-2V9zM4 9a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-3 0v-5A1.5 1.5 0 0 1 4 9zm16 0a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-3 0v-5A1.5 1.5 0 0 1 20 9zM7.5 8a4.5 4.5 0 0 1 9 0h-9zm2.2-2.4a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2zm4.6 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"/></svg>`
+};
+
+/* ---------- 渲染平台列表：直接下载排最上面 ---------- */
+function renderPlatforms() {
+  const wrap = document.getElementById("platforms");
+
+  /* 组装列表：direct 在最前，其余平台在后 */
+  const items = [
+    {
+      key: "direct",
+      name: "直接下载",
+      note: "Android1.87.49",
+      special: true
+    },
+    ...PLATFORMS.map(p => ({ key: p.key, name: p.name, note: p.note }))
+  ];
+
+  wrap.innerHTML = items.map((p, i) => {
+    const d = DOWNLOAD_LINKS[p.key] || {};
+    const ok = !!d.url;
+    return `
+      <a class="pcard ${p.special ? "pcard-direct" : ""} reveal ${ok ? "" : "disabled"}"
+         href="${ok ? d.url : "#"}"
+         ${ok ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}
+         style="--d:${0.06 * i + 0.1}s">
+        <span class="pcard-icon">${ICONS[p.key] || ""}</span>
+        <span class="pcard-body">
+          <span class="pcard-name">${p.name}</span>
+          <span class="pcard-note">${p.note}</span>
+        </span>
+        <span class="pcard-size">${ok ? (d.size || "") : "暂未开放"}</span>
+        <span class="pcard-arrow">↗</span>
+      </a>`;
+  }).join("");
+
+  wrap.querySelectorAll(".pcard.disabled").forEach(el => {
+    el.addEventListener("click", e => e.preventDefault());
+  });
+}
+
+/* ---------- 渲染主按钮 ---------- */
+function renderMainCta() {
+  const btn  = document.getElementById("mainDownload");
+  const size = document.getElementById("mainSize");
+  const d    = DOWNLOAD_LINKS.ios || DOWNLOAD_LINKS.android || {};
+
+  if (d.url) {
+    btn.href = d.url;
+    btn.target = "_blank";
+    btn.rel = "noopener";
+    size.textContent = d.size || "";
+  } else {
+    btn.classList.add("disabled");
+    btn.href = "#";
+    size.textContent = "暂未开放";
+  }
+
+  document.getElementById("verBadge").textContent = VERSION;
+}
+
+renderPlatforms();
+renderMainCta();
+
+/* ==========================================================
+   免责声明：每次进入都强制弹窗，同意后才解锁
+   ========================================================== */
+(function () {
+  const backdrop   = document.getElementById("disclaimerBackdrop");
+  const bodyEl     = document.body;
+  const body       = document.getElementById("disclaimerBody");
+  const btnAgree   = document.getElementById("btnAgree");
+  const btnDecline = document.getElementById("btnDecline");
+
+  bodyEl.classList.add("locked");
+  backdrop.classList.add("show");
+
+  function lockDownloads(locked) {
+    const links = document.querySelectorAll("#mainDownload, .platforms .pcard:not(.disabled)");
+    links.forEach(a => {
+      if (locked) {
+        if (!a.dataset.href) a.dataset.href = a.getAttribute("href") || "#";
+        a.setAttribute("href", "#");
+        a.setAttribute("tabindex", "-1");
+        a.setAttribute("aria-disabled", "true");
+      } else {
+        a.setAttribute("href", a.dataset.href || "#");
+        a.removeAttribute("tabindex");
+        a.removeAttribute("aria-disabled");
+      }
+    });
+  }
+  lockDownloads(true);
+
+  function fallbackMarkdown(md) {
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let html = esc(md);
+    html = html
+      .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+      .replace(/^## (.*)$/gm,  "<h2>$1</h2>")
+      .replace(/^# (.*)$/gm,   "<h1>$1</h1>")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/^> (.*)$/gm, "<blockquote>$1</blockquote>")
+      .replace(/^- (.*)$/gm, "<li>$1</li>")
+      .replace(/(<li>[\s\S]*?<\/li>)/g, "<ul>$1</ul>")
+      .replace(/\n{2,}/g, "</p><p>")
+      .replace(/\n/g, "<br>");
+    return "<p>" + html + "</p>";
+  }
+
+  function renderMarkdown(md) {
+    if (window.marked && typeof window.marked.parse === "function") {
+      try { return window.marked.parse(md); } catch (e) {}
+    }
+    return fallbackMarkdown(md);
+  }
+
+  async function loadDisclaimer() {
+    try {
+      const res = await fetch(DISCLAIMER_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const md = await res.text();
+      body.innerHTML = renderMarkdown(md);
+    } catch (err) {
+      console.error("免责声明加载失败：", err);
+      body.innerHTML = `
+        <div class="disclaimer-error">
+          <strong>免责声明加载失败。</strong><br>
+          无法从 <code>${DISCLAIMER_URL}</code> 获取内容。<br>
+          可能原因：网络不可达、跨域限制（CORS）或文件尚未上传。<br>
+          请确认该地址可公开访问后刷新页面重试；如您信任本站，仍可点击“同意并继续”进入下载页。
+        </div>`;
+    }
+  }
+
+  loadDisclaimer();
+
+  btnAgree.addEventListener("click", () => {
+    backdrop.classList.remove("show");
+    bodyEl.classList.remove("locked");
+    lockDownloads(false);
+  });
+
+  btnDecline.addEventListener("click", () => {
+    backdrop.classList.remove("show");
+    bodyEl.classList.remove("locked");
+    document.body.innerHTML = `
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+                  background:#05060a;color:#78839b;font-family:system-ui,sans-serif;
+                  text-align:center;padding:40px;line-height:1.9;">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:#e9eef8;margin-bottom:10px;">
+            您已拒绝免责声明
+          </div>
+          无法继续使用本站下载服务。请关闭页面，或刷新后重新阅读条款。
+        </div>
+      </div>`;
+  });
+})();
+
+/* ---------- 点击涟漪 ---------- */
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".btn-main");
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.left = (e.clientX - r.left) + "px";
+  ripple.style.top  = (e.clientY - r.top)  + "px";
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+});
+
+/* ---------- 鼠标光晕 ---------- */
+(function () {
+  const glow = document.getElementById("cursorGlow");
+  let tx = innerWidth / 2, ty = innerHeight / 2;
+  let cx = tx, cy = ty;
+  addEventListener("mousemove", e => { tx = e.clientX; ty = e.clientY; });
+  (function tick() {
+    cx += (tx - cx) * 0.12;
+    cy += (ty - cy) * 0.12;
+    glow.style.transform = `translate(${cx}px, ${cy}px)`;
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- 滚动出现 ---------- */
+(function () {
+  const els = document.querySelectorAll(".reveal");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -60px 0px" });
+  els.forEach(el => io.observe(el));
+})();
+
+/* ---------- 背景粒子 ---------- */
+(function () {
+  const canvas = document.getElementById("bg");
+  const ctx = canvas.getContext("2d");
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, parts = [];
+
+  function spawn(init) {
+    return {
+      x: Math.random() * W,
+      y: init ? Math.random() * H : H + 12,
+      r: Math.random() * 2 + 0.5,
+      vy: -(Math.random() * 0.42 + 0.08),
+      vx: (Math.random() - 0.5) * 0.22,
+      a: Math.random() * 0.55 + 0.12,
+      hue: Math.random() < 0.62 ? 168 : 268,
+      ph: Math.random() * Math.PI * 2
+    };
+  }
+
+  function build() {
+    const count = Math.min(88, Math.round((W * H) / 17000));
+    parts = Array.from({ length: count }, () => spawn(true));
+  }
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    build();
+  }
+
+  function loop(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.x += p.vx + Math.sin(t / 2600 + p.ph) * 0.16;
+      p.y += p.vy;
+      if (p.y < -20 || p.x < -30 || p.x > W + 30) Object.assign(p, spawn(false));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${p.hue}, 92%, 68%, ${p.a})`;
+      ctx.shadowColor = `hsla(${p.hue}, 92%, 68%, .9)`;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
